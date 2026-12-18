@@ -1,0 +1,704 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Quest - Learning Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --purple:#7657e8;
+  --purple-dark:#5638c5;
+  --pink:#ff83b5;
+  --blue:#66b8f5;
+  --yellow:#ffd86b;
+  --green:#65cf9b;
+  --red:#ff7777;
+  --ink:#34304b;
+  --muted:#85829b;
+  --bg:#f5f1ff;
+  --white:#fff;
+  --shadow:0 7px 0 rgba(70,48,140,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer}
+.app{max-width:1050px;margin:auto;padding:20px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:20px
+}
+.logo{
+  font-family:'Fredoka',sans-serif;font-size:25px;font-weight:700;
+  color:var(--purple)
+}
+.logo span{color:var(--pink)}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{
+  background:white;padding:9px 14px;border-radius:15px;
+  font-weight:900;box-shadow:var(--shadow);font-size:14px
+}
+.hero{
+  background:linear-gradient(120deg,#8b70f2,#b18af6);
+  border-radius:28px;padding:28px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;box-shadow:0 9px 0 rgba(91,61,181,.18);
+  overflow:hidden;position:relative
+}
+.hero h1{
+  font:700 clamp(30px,5vw,45px) 'Fredoka',sans-serif;
+  margin:0 0 8px
+}
+.hero p{margin:0;opacity:.94;font-weight:700}
+.mascot{
+  font-size:85px;flex-shrink:0;
+  animation:float 3s ease-in-out infinite
+}
+@keyframes float{50%{transform:translateY(-9px) rotate(4deg)}}
+.section-title{
+  font:700 24px 'Fredoka',sans-serif;margin:28px 0 14px
+}
+.topics{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:14px
+}
+.topic{
+  border:0;border-radius:22px;padding:18px;text-align:left;
+  background:white;box-shadow:var(--shadow);color:var(--ink);
+  transition:.2s;min-height:120px
+}
+.topic:hover{transform:translateY(-4px)}
+.topic .emoji{font-size:31px}
+.topic h3{font:600 19px 'Fredoka',sans-serif;margin:8px 0 3px}
+.topic p{font-size:13px;color:var(--muted);margin:0;font-weight:800}
+.topic .count{float:right;background:#f0ebff;color:var(--purple);
+  border-radius:20px;padding:5px 9px;font-size:12px;font-weight:900}
+.primary{
+  border:0;background:var(--yellow);color:#654b00;
+  padding:13px 22px;border-radius:16px;font-weight:900;
+  box-shadow:0 5px 0 #e7b941;transition:.15s
+}
+.primary:active{transform:translateY(4px);box-shadow:none}
+.secondary{
+  border:0;background:#eee9ff;color:var(--purple);
+  padding:12px 18px;border-radius:15px;font-weight:900
+}
+.screen{display:none}
+.screen.active{display:block}
+.game-header{
+  background:white;border-radius:22px;padding:17px;
+  box-shadow:var(--shadow);margin-bottom:17px
+}
+.game-info{display:flex;justify-content:space-between;gap:10px;
+  font-weight:900;flex-wrap:wrap}
+.progress-bg{
+  height:12px;background:#eeeaf8;border-radius:20px;
+  margin-top:13px;overflow:hidden
+}
+.progress{
+  height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));
+  border-radius:20px;transition:.3s
+}
+.question-card{
+  background:white;border-radius:25px;padding:25px;
+  box-shadow:var(--shadow)
+}
+.question-number{color:var(--purple);font-weight:900;font-size:13px}
+.question{
+  font:600 clamp(21px,4vw,28px) 'Fredoka',sans-serif;
+  line-height:1.3;margin:12px 0 20px
+}
+.options{display:grid;gap:11px}
+.option{
+  border:2px solid #eeeaf7;background:#fff;
+  padding:15px;border-radius:16px;text-align:left;
+  color:var(--ink);font-weight:800;transition:.15s;
+  width:100%
+}
+.option:hover{border-color:var(--purple);background:#faf8ff}
+.option.selected{border-color:var(--purple);background:#f1edff}
+.option.correct{border-color:var(--green);background:#eafff3}
+.option.wrong{border-color:var(--red);background:#fff0f0}
+.option:disabled{cursor:default}
+.answer-input{
+  width:100%;min-height:125px;border:2px solid #e8e2f5;
+  border-radius:16px;padding:15px;font:700 16px 'Nunito',sans-serif;
+  resize:vertical;outline:none
+}
+.answer-input:focus{border-color:var(--purple)}
+.game-actions{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-top:20px
+}
+.feedback{
+  margin-top:15px;padding:13px;border-radius:14px;
+  background:#f3efff;font-weight:800;display:none
+}
+.feedback.show{display:block}
+.result-card{
+  text-align:center;background:white;padding:30px;
+  border-radius:25px;box-shadow:var(--shadow)
+}
+.result-emoji{font-size:70px}
+.result-card h2{font:700 32px 'Fredoka',sans-serif;margin:8px}
+.score{font:700 55px 'Fredoka',sans-serif;color:var(--purple)}
+.result-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin:22px 0
+}
+.result-stat{background:#f5f1ff;padding:15px;border-radius:16px}
+.result-stat strong{display:block;font:700 25px 'Fredoka',sans-serif}
+.review{margin-top:25px;text-align:left}
+.review-item{
+  background:white;border-radius:17px;padding:16px;
+  margin:12px 0;box-shadow:var(--shadow)
+}
+.review-item h4{margin:0 0 9px}
+.review-item p{margin:5px 0;font-size:14px}
+.good{color:#249b63}.bad{color:#e45656}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin:30px 0 10px}
+.hidden{display:none!important}
+@media(max-width:600px){
+  .app{padding:12px}
+  .topbar{align-items:flex-start}
+  .logo{font-size:21px}
+  .stat{padding:7px 10px;font-size:12px}
+  .hero{padding:22px 18px;border-radius:22px}
+  .hero h1{font-size:30px}
+  .hero p{font-size:13px}
+  .mascot{font-size:65px}
+  .topics{grid-template-columns:1fr;gap:11px}
+  .topic{min-height:100px;padding:15px}
+  .section-title{font-size:22px;margin-top:23px}
+  .question-card{padding:18px;border-radius:20px}
+  .question{font-size:22px}
+  .option{padding:15px;font-size:15px}
+  .game-actions{flex-direction:column-reverse;align-items:stretch}
+  .game-actions button{width:100%}
+  .result-card{padding:20px}
+  .result-stats{gap:7px}
+  .result-stat{padding:11px 5px}
+  .result-stat strong{font-size:21px}
+}
+@media(max-width:360px){
+  .mascot{font-size:48px}
+  .hero h1{font-size:26px}
+  .result-stats{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="logo">🌐 Network<span>Quest</span></div>
+  <div class="stats">
+    <div class="stat">⭐ XP: <span id="totalXP">0</span></div>
+    <div class="stat">🏆 Best: <span id="bestScore">0</span>%</div>
+  </div>
+</header>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="hero">
+    <div>
+      <h1>Network Adventure!</h1>
+      <p>Learn networking. Complete missions. Become a network hero! 🚀</p>
+    </div>
+    <div class="mascot">🦊</div>
+  </div>
+
+  <h2 class="section-title">🎮 Choose Your Mission</h2>
+  <div class="topics" id="topicList"></div>
+  <p class="footer">Learn • Practice • Improve • Repeat</p>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="game-header">
+    <div class="game-info">
+      <span id="gameTopic">Topic</span>
+      <span>⏱ <span id="timer">00:00</span></span>
+      <span id="questionCounter">1 / 10</span>
+    </div>
+    <div class="progress-bg"><div class="progress" id="progress"></div></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-number" id="questionType">QUESTION 1</div>
+    <div class="question" id="questionText"></div>
+    <div id="answerArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="game-actions">
+      <button class="secondary" onclick="goHome()">✕ Exit</button>
+      <button class="primary" id="nextBtn" onclick="submitAnswer()">Check Answer ➜</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="screen">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <h2 id="resultTitle">Mission Complete!</h2>
+    <div class="score"><span id="finalScore">0</span>%</div>
+    <p id="resultMessage"></p>
+    <div class="result-stats">
+      <div class="result-stat">✅<strong id="correctCount">0</strong><small>Correct</small></div>
+      <div class="result-stat">❌<strong id="wrongCount">0</strong><small>Wrong</small></div>
+      <div class="result-stat">⭐<strong id="earnedXP">0</strong><small>XP Earned</small></div>
+    </div>
+    <button class="primary" onclick="goHome()">🏠 Back to Missions</button>
+    <button class="secondary" onclick="restartGame()" style="margin-left:7px">🔄 Try Again</button>
+  </div>
+  <div class="review">
+    <h2 class="section-title">📖 Answer Review</h2>
+    <p style="color:var(--muted);font-weight:700">Review your answers and learn from mistakes.</p>
+    <div id="reviewList"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+// Each question:
+// [question, choices, correct answer index, explanation]
+// Written questions use {type:"written", answer:"reference answer"}.
+
+const topics = [
+{
+ id:"fundamentals", name:"Network Fundamentals", emoji:"🌐",
+ description:"Basic networking concepts", color:"#e9e2ff",
+ questions:[
+ ["What is a computer network?",["A group of connected devices","A computer game","A type of software","A single computer"],0,"A network connects devices so they can communicate and share resources."],
+ ["What does LAN stand for?",["Large Area Network","Local Area Network","Linked Access Network","Long Area Node"],1,"LAN means Local Area Network. It usually covers a limited area."],
+ ["What does WAN stand for?",["Wide Area Network","Wireless Access Node","Web Area Network","World Application Network"],0,"WAN connects networks over large geographical areas."],
+ ["Which device connects different networks?",["Switch","Hub","Router","Repeater"],2,"A router forwards traffic between different networks."],
+ ["What is an IP address used for?",["Identify a device on a network","Increase screen brightness","Store files","Protect a keyboard"],0,"An IP address identifies a network interface for communication."],
+ ["Which device commonly connects devices inside a LAN?",["Router","Switch","Modem","Firewall"],1,"A switch forwards Ethernet frames between devices in a LAN."],
+ ["What does ISP mean?",["Internet Service Provider","Internal System Protocol","Internet Security Program","IP Switching Process"],0,"An ISP provides internet connectivity."],
+ ["What is bandwidth?",["The maximum data transfer capacity","The physical length of a cable","A device password","A type of IP address"],0,"Bandwidth is the capacity of a network connection."],
+ ["What is network latency?",["The delay in data communication","The size of a hard drive","The number of users","The cable color"],0,"Latency is the time it takes data to travel from source to destination."],
+ ["Which topology connects devices to a central switch?",["Ring","Bus","Star","Mesh"],2,"In a star topology, devices connect to a central device."]
+ ]
+},
+{
+ id:"transmission", name:"Transmission & Equipment", emoji:"🔌",
+ description:"Cables, signals and devices", color:"#ddf2ff",
+ questions:[
+ ["Which cable is commonly used for Ethernet LAN connections?",["HDMI","UTP Ethernet cable","VGA","USB-C only"],1,"UTP twisted-pair cable is widely used for Ethernet."],
+ ["What does RJ45 commonly refer to?",["Ethernet connector","Power connector","Audio connector","Fiber connector"],0,"RJ45 is the common name for an 8-position Ethernet connector."],
+ ["Which medium transmits data using light?",["Coaxial cable","Fiber optic cable","UTP cable","Telephone wire"],1,"Fiber optic cables transmit data as light signals."],
+ ["Which cable type is less affected by electromagnetic interference?",["Unshielded UTP","Fiber optic","Telephone cable","Speaker wire"],1,"Fiber uses light rather than electrical signals."],
+ ["What is the main function of a modem?",["Modulate and demodulate signals","Assign MAC addresses","Store web pages","Print documents"],0,"A modem converts signals for communication over an access medium."],
+ ["What does a repeater do?",["Regenerates a signal","Blocks all traffic","Assigns IP addresses","Encrypts files"],0,"A repeater regenerates signals to extend transmission distance."],
+ ["What is PoE?",["Power over Ethernet","Port of Equipment","Protocol on Exchange","Power of Encryption"],0,"PoE delivers electrical power through Ethernet cabling."],
+ ["Which device operates mainly at OSI Layer 2?",["Switch","Router","Application server","DNS server"],0,"A traditional Ethernet switch forwards frames using MAC addresses."],
+ ["What is the purpose of a patch panel?",["Organize and terminate network cabling","Assign IP addresses","Filter websites","Route packets"],0,"Patch panels provide an organized place to terminate and connect cables."],
+ ["Which tool is used to attach an RJ45 connector to a cable?",["Crimping tool","Screwdriver only","Soldering iron only","Punch card"],0,"A crimping tool attaches the modular connector to the cable."],
+ ["What does full-duplex mean?",["Send and receive at the same time","Send only","Receive only","No communication"],0,"Full-duplex communication supports simultaneous sending and receiving."],
+ ["What is a MAC address associated with?",["Network interface","Monitor","Operating system license","Hard drive partition"],0,"A MAC address identifies a network interface at the data-link layer."],
+ ["What is the purpose of a network rack?",["Mount and organize equipment","Increase internet speed automatically","Assign DNS addresses","Encrypt traffic"],0,"Racks organize switches, routers, patch panels and servers."],
+ ["Which connector is commonly used with fiber optic cable?",["LC","RJ11","USB-A","HDMI"],0,"LC is a common fiber optic connector type."],
+ ["What does a NIC do?",["Connects a device to a network","Cools the CPU","Stores passwords","Displays images"],0,"A Network Interface Card provides network connectivity."]
+ ]
+},
+{
+ id:"wireless", name:"Wireless Networking", emoji:"📶",
+ description:"Wi-Fi, access points and security", color:"#fff0d8",
+ questions:[
+ ["What does Wi-Fi allow devices to do?",["Connect wirelessly to a network","Print without electricity","Increase RAM","Replace an operating system"],0,"Wi-Fi provides wireless network connectivity."],
+ ["What device provides Wi-Fi access to clients?",["Access point","Patch panel","UPS","Printer"],0,"A wireless access point allows wireless clients to connect to a network."],
+ ["Which frequency band generally has better range through obstacles?",["2.4 GHz","5 GHz","6 GHz","60 GHz"],0,"2.4 GHz generally travels farther and penetrates obstacles better than higher bands."],
+ ["Which band usually supports more available channels and higher speeds at short range?",["5 GHz","2.4 GHz","AM radio","Bluetooth only"],0,"5 GHz often provides more channel options and higher throughput at shorter range."],
+ ["What does SSID mean?",["Wireless network name","Router password","IP address","Encryption key"],0,"SSID is the name identifying a Wi-Fi network."],
+ ["Which is a strong Wi-Fi security option?",["WPA3","Open network","WEP","No password"],0,"WPA3 is a modern Wi-Fi security standard."],
+ ["What is a hidden SSID?",["A network name not openly broadcast","A network without an IP","A disconnected router","An encrypted cable"],0,"A hidden SSID is not included in normal beacon broadcasts."],
+ ["What can cause Wi-Fi interference?",["Nearby wireless devices","A clean monitor","A keyboard layout","A file name"],0,"Other wireless devices and networks can cause radio interference."],
+ ["What is a wireless repeater used for?",["Extend wireless coverage","Assign public IPs","Replace DNS","Block all devices"],0,"A repeater extends coverage by retransmitting wireless signals."],
+ ["What is roaming in Wi-Fi?",["Moving between access points while maintaining connectivity","Changing a password","Turning off DHCP","Replacing a router"],0,"Roaming lets a client move between access points in the same wireless network."],
+ ["Which frequency is used by Bluetooth?",["2.4 GHz ISM band","5 GHz only","900 GHz","60 GHz only"],0,"Bluetooth operates in the 2.4 GHz ISM band."],
+ ["What does WPA stand for?",["Wi-Fi Protected Access","Wireless Port Address","Web Protocol Access","Wide Packet Application"],0,"WPA stands for Wi-Fi Protected Access."],
+ ["What is a captive portal?",["A web page users must access before network use","A router's power supply","A cable connector","A DNS record"],0,"Captive portals commonly require users to sign in or accept terms."],
+ ["Why should a guest Wi-Fi network be separated from an internal network?",["To limit guest access to internal resources","To increase screen resolution","To remove the router","To disable encryption"],0,"Network separation helps protect internal resources."],
+ ["What does channel selection help reduce?",["Wireless interference","Hard drive errors","CPU temperature","Printer paper jams"],0,"Selecting a suitable channel can reduce interference from nearby networks."]
+ ]
+},
+{
+ id:"protocols", name:"Protocols & Routing", emoji:"🧭",
+ description:"TCP/IP, DNS, DHCP and routing", color:"#e2f8e9",
+ questions:[
+ ["What does DNS do?",["Translates domain names to IP addresses","Assigns MAC addresses","Encrypts hard drives","Connects monitors"],0,"DNS resolves names such as example.com into IP addresses."],
+ ["What does DHCP provide?",["Automatic IP configuration","Website design","File compression","Physical security"],0,"DHCP automatically provides IP settings to clients."],
+ ["Which protocol is connection-oriented?",["TCP","UDP","ARP","ICMP"],0,"TCP establishes a connection and provides reliable ordered delivery."],
+ ["Which protocol is connectionless?",["UDP","TCP","HTTPS","SSH"],0,"UDP sends datagrams without establishing a connection."],
+ ["Which protocol is commonly used to test reachability with ping?",["ICMP","FTP","SMTP","POP3"],0,"Ping commonly uses ICMP Echo Request and Echo Reply."],
+ ["What is the default port for HTTP?",["80","21","25","443"],0,"HTTP commonly uses TCP port 80."],
+ ["What is the default port for HTTPS?",["443","53","22","110"],0,"HTTPS commonly uses TCP port 443."],
+ ["Which protocol is commonly used for secure remote command-line access?",["SSH","Telnet","HTTP","FTP"],0,"SSH provides encrypted remote terminal access."],
+ ["What is the default port for DNS?",["53","80","443","3389"],0,"DNS commonly uses port 53 over UDP and TCP."],
+ ["What is the main purpose of a default gateway?",["Forward traffic to other networks","Store files","Assign MAC addresses","Increase Wi-Fi signal"],0,"A default gateway is the next-hop router for destinations outside the local subnet."],
+ ["What does ARP resolve in IPv4 LANs?",["IPv4 address to MAC address","Domain to website","MAC to domain","Port to application"],0,"ARP discovers the MAC address associated with a local IPv4 address."],
+ ["Which protocol is used to send email between mail servers?",["SMTP","DNS","DHCP","SNMP"],0,"SMTP is used to send and relay email."],
+ ["What is a routing table used for?",["Choose where to forward packets","Store user passwords","Manage display settings","Create MAC addresses"],0,"Routers use routing tables to select the next hop or outgoing interface."],
+ ["What does NAT commonly do?",["Translate private and public IP addresses","Encrypt Wi-Fi passwords","Resolve domain names","Detect cable faults"],0,"NAT translates addresses, commonly allowing private devices to share a public IP."],
+ ["Which protocol is commonly used for secure web browsing?",["HTTPS","FTP","Telnet","TFTP"],0,"HTTPS protects HTTP communication using TLS."]
+ ]
+},
+{
+ id:"osi", name:"OSI & TCP/IP Model", emoji:"🏗️",
+ description:"Understand the layers", color:"#ffe5ef",
+ questions:[
+ {type:"written",q:"How many layers are in the OSI model?",a:"7 layers. Physical, Data Link, Network, Transport, Session, Presentation, Application.",e:"The OSI model has seven layers."},
+ {type:"written",q:"What is the main function of the Physical layer?",a:"It transmits raw bits over a physical medium such as cable, fiber or radio.",e:"Layer 1 handles physical transmission of bits."},
+ {type:"written",q:"What is the main function of the Data Link layer?",a:"It transfers frames between devices on the same local link and uses MAC addresses.",e:"Layer 2 handles framing and local-link delivery."},
+ {type:"written",q:"Which OSI layer is responsible for logical addressing and routing?",a:"The Network layer, Layer 3.",e:"Layer 3 handles logical addressing and routing."},
+ {type:"written",q:"What is the main role of the Transport layer?",a:"It provides end-to-end transport, segmentation and mechanisms such as TCP reliability or UDP delivery.",e:"Layer 4 provides transport between endpoints."},
+ {type:"written",q:"What is the role of the Session layer?",a:"It establishes, manages and terminates communication sessions.",e:"Layer 5 manages sessions between applications."},
+ {type:"written",q:"What does the Presentation layer do?",a:"It handles data representation, translation, encryption and compression.",e:"Layer 6 prepares data into a usable format."},
+ {type:"written",q:"What does the Application layer provide?",a:"Network services used by applications, such as web, email and file transfer services.",e:"Layer 7 is closest to the end-user applications."},
+ {type:"written",q:"At which OSI layer does a traditional Ethernet switch operate?",a:"Layer 2, the Data Link layer.",e:"A traditional switch forwards frames using MAC addresses."},
+ {type:"written",q:"At which OSI layer does a router operate?",a:"Layer 3, the Network layer.",e:"Routers forward IP packets between networks."},
+ {type:"written",q:"What is the PDU at the Physical layer?",a:"Bits.",e:"The Physical layer transmits bits."},
+ {type:"written",q:"What is the PDU at the Data Link layer?",a:"Frames.",e:"The Data Link layer packages data into frames."},
+ {type:"written",q:"What is the PDU at the Network layer?",a:"Packets.",e:"The Network layer handles packets."},
+ {type:"written",q:"What is the PDU at the Transport layer?",a:"Segments for TCP; datagrams for UDP.",e:"TCP commonly uses segments and UDP uses datagrams."},
+ {type:"written",q:"Name the four layers of the TCP/IP model.",a:"Application, Transport, Internet and Network Access (Link).",e:"The common four-layer TCP/IP model has these four layers."}
+ ]
+},
+{
+ id:"ip", name:"IP Addressing", emoji:"🔢",
+ description:"IPv4, subnetting and gateway", color:"#e5efff",
+ questions:[
+ ["How many bits are in an IPv4 address?",["32 bits","64 bits","128 bits","16 bits"],0,"IPv4 addresses contain 32 bits."],
+ ["How many bits are in an IPv6 address?",["128 bits","32 bits","64 bits","256 bits"],0,"IPv6 addresses contain 128 bits."],
+ ["Which is a valid private IPv4 address?",["192.168.1.10","8.8.8.8","1.1.1.1","172.300.1.1"],0,"192.168.0.0/16 is a private IPv4 range."],
+ ["Which address is commonly used as the IPv4 loopback address?",["127.0.0.1","192.168.1.1","0.0.0.0","255.255.255.255"],0,"127.0.0.1 is the commonly used IPv4 loopback address."],
+ ["What does a subnet mask identify?",["Network and host portions of an IPv4 address","The Wi-Fi password","The DNS server name","The cable type"],0,"A subnet mask separates the network and host portions."],
+ ["What is the subnet mask for /24?",["255.255.255.0","255.0.0.0","255.255.0.0","255.255.255.252"],0,"A /24 prefix has 24 network bits."],
+ ["How many usable host addresses are in a typical /24 IPv4 subnet?",["254","256","128","512"],0,"A /24 has 256 total addresses; traditionally 254 are usable host addresses."],
+ ["Which address is the limited IPv4 broadcast address?",["255.255.255.255","127.0.0.1","0.0.0.0","192.168.1.1"],0,"255.255.255.255 is the limited broadcast address."],
+ ["What is the purpose of a default gateway?",["Reach destinations outside the local subnet","Assign a computer name","Store DNS records","Connect a USB device"],0,"The gateway forwards traffic to other networks."],
+ ["Which of these is an APIPA IPv4 address?",["169.254.10.20","192.168.1.20","10.0.0.20","172.16.0.20"],0,"Windows commonly assigns an APIPA address in 169.254.0.0/16 when DHCP is unavailable."],
+ ["Which command displays IP configuration in Windows?",["ipconfig","dir","mkdir","format"],0,"ipconfig displays Windows IP configuration."],
+ ["Which command tests network reachability?",["ping","copy","rename","tasklist"],0,"ping tests reachability using ICMP Echo messages."],
+ ["What is CIDR /16 equivalent to as a subnet mask?",["255.255.0.0","255.255.255.0","255.0.0.0","255.255.255.252"],0,"A /16 prefix has the mask 255.255.0.0."],
+ ["Which IP address is a private Class A range example?",["10.1.2.3","9.1.2.3","11.1.2.3","100.1.2.3"],0,"10.0.0.0/8 is a private IPv4 range."],
+ ["What does DHCP reservation commonly do?",["Assigns a consistent IP to a device based on its identifier","Blocks all internet traffic","Changes a MAC address","Creates a DNS domain"],0,"A DHCP reservation makes a client receive a specific address consistently."]
+ ]
+},
+{
+ id:"practical", name:"Practical Challenges", emoji:"🛠️",
+ description:"Real-world troubleshooting missions", color:"#fff0df",
+ questions:[
+ {type:"scenario",q:"A computer cannot access the internet. It has an IP address of 169.254.10.20. What should you check first?",a:"Check the DHCP service/server, DHCP scope, network connection and whether the client can reach the DHCP server.",e:"An APIPA address often indicates that the client did not receive an IPv4 address from DHCP."},
+ {type:"scenario",q:"A user can ping 8.8.8.8 but cannot open google.com. What is a likely problem?",a:"DNS resolution may be failing. Check the DNS server configuration and test name resolution.",e:"IP connectivity works, but domain name resolution may not."},
+ {type:"scenario",q:"A PC can communicate with devices in its own subnet but cannot reach other networks. What should you check?",a:"Check the default gateway, subnet mask and router connectivity.",e:"The default gateway is needed to reach destinations outside the local subnet."},
+ {type:"scenario",q:"A network cable is connected, but the PC shows no link light. What should you inspect?",a:"Check both cable ends, cable condition, switch port, NIC status and try a known-good cable or port.",e:"No link light can indicate a physical-layer connection problem."},
+ {type:"scenario",q:"Several computers lose internet access at the same time, but can still communicate locally. What should you investigate?",a:"Investigate the router, WAN connection, ISP service, firewall and upstream network.",e:"A shared upstream device or internet connection may be the cause."},
+ {type:"scenario",q:"A user reports that Wi-Fi is slow only in one room. What should you investigate?",a:"Check signal strength, distance, obstacles, interference and access point placement.",e:"Wireless coverage and interference can vary by location."},
+ {type:"scenario",q:"A PC has the correct IP address but cannot communicate with its local gateway. What should you check?",a:"Check subnet mask, VLAN, switch port, cable, ARP resolution and gateway availability.",e:"The device must have local Layer 2 connectivity to reach its gateway."},
+ {type:"scenario",q:"A user can access a website by IP address but not by its domain name. Which service should you troubleshoot?",a:"DNS. Check DNS server settings and use nslookup to test name resolution.",e:"This is a common DNS troubleshooting symptom."},
+ {type:"scenario",q:"A switch port is disabled. What should an administrator do before enabling it?",a:"Check why it was disabled, confirm the correct port and follow network security and change procedures.",e:"A disabled port may have been shut down intentionally for security or troubleshooting."},
+ {type:"scenario",q:"A PC receives an IP address that conflicts with another device. What should you investigate?",a:"Check DHCP scope, static IP assignments, reservations and duplicate address configuration.",e:"Duplicate IP addresses can interrupt communication."},
+ {type:"scenario",q:"A user can access internal servers but cannot browse external websites. What should you check?",a:"Check the default gateway, firewall rules, proxy settings, DNS and internet/WAN connectivity.",e:"Internal access can work while external routing or policy is failing."},
+ {type:"scenario",q:"A switch learns a MAC address on the wrong port repeatedly. What could you investigate?",a:"Check for loops, incorrect cabling, redundant links, spanning tree events or devices moving between ports.",e:"MAC address flapping can be caused by Layer 2 loops or changing paths."},
+ {type:"scenario",q:"After moving a PC to another switch port, it cannot access the company network. What should you check?",a:"Check whether the new switch port has the correct VLAN, port security and configuration.",e:"Different switch ports may belong to different VLANs or security policies."},
+ {type:"scenario",q:"A user says the internet disconnects whenever a microwave is used nearby. What is a possible cause?",a:"Wireless interference in the 2.4 GHz band. Consider channel planning or using 5 GHz where supported.",e:"Some household devices can interfere with 2.4 GHz wireless communication."},
+ {type:"scenario",q:"A network is very slow during peak office hours. What information should you collect first?",a:"Measure bandwidth utilization, latency, packet loss, interface errors and identify which devices or applications use the most traffic.",e:"Collect measurements before deciding whether the issue is congestion, errors or another cause."}
+ ]
+}
+];
+
+// State
+let currentTopic=null;
+let questions=[];
+let questionIndex=0;
+let answers=[];
+let timerSeconds=0;
+let timerInterval=null;
+let sessionXP=0;
+let totalXP=Number(localStorage.getItem("networkQuestXP")||0);
+let bestScore=Number(localStorage.getItem("networkQuestBest")||0);
+let locked=false;
+
+document.getElementById("totalXP").textContent=totalXP;
+document.getElementById("bestScore").textContent=bestScore;
+
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderTopics(){
+ const list=document.getElementById("topicList");
+ list.innerHTML="";
+ topics.forEach(topic=>{
+  const card=document.createElement("button");
+  card.className="topic";
+  card.style.background=topic.color;
+  card.innerHTML=`
+   <span class="count">${topic.questions.length} Questions</span>
+   <span class="emoji">${topic.emoji}</span>
+   <h3>${topic.name}</h3>
+   <p>${topic.description}</p>`;
+  card.addEventListener("click",()=>startGame(topic.id));
+  list.appendChild(card);
+ });
+}
+renderTopics();
+
+function startGame(id){
+ currentTopic=topics.find(t=>t.id===id);
+ questions=currentTopic.questions;
+ questionIndex=0;
+ answers=[];
+ sessionXP=0;
+ timerSeconds=0;
+ locked=false;
+
+ clearInterval(timerInterval);
+ timerInterval=setInterval(()=>{
+  timerSeconds++;
+  document.getElementById("timer").textContent=formatTime(timerSeconds);
+ },1000);
+
+ document.getElementById("gameTopic").textContent=currentTopic.emoji+" "+currentTopic.name;
+ showScreen("game");
+ renderQuestion();
+}
+
+function formatTime(seconds){
+ const min=String(Math.floor(seconds/60)).padStart(2,"0");
+ const sec=String(seconds%60).padStart(2,"0");
+ return min+":"+sec;
+}
+
+function renderQuestion(){
+ locked=false;
+ const q=questions[questionIndex];
+ document.getElementById("questionCounter").textContent=
+  `${questionIndex+1} / ${questions.length}`;
+ document.getElementById("questionType").textContent=
+  `QUESTION ${questionIndex+1}`;
+ document.getElementById("questionText").textContent=q.q||q[0];
+
+ document.getElementById("progress").style.width=
+  `${(questionIndex/questions.length)*100}%`;
+
+ const area=document.getElementById("answerArea");
+ area.innerHTML="";
+ document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").textContent="";
+
+ const isWritten=q.type==="written"||q.type==="scenario";
+
+ if(isWritten){
+  const hint=document.createElement("p");
+  hint.textContent=q.type==="scenario"
+   ?"Describe the troubleshooting steps you would take."
+   :"Write your answer in your own words.";
+  hint.style.color="var(--muted)";
+  hint.style.fontWeight="800";
+  area.appendChild(hint);
+
+  const input=document.createElement("textarea");
+  input.className="answer-input";
+  input.id="writtenAnswer";
+  input.placeholder="Type your answer here...";
+  area.appendChild(input);
+ }else{
+  const options=document.createElement("div");
+  options.className="options";
+
+  q[1].forEach((choice,index)=>{
+   const btn=document.createElement("button");
+   btn.className="option";
+   btn.textContent=String.fromCharCode(65+index)+". "+choice;
+   btn.addEventListener("click",()=>{
+    if(locked)return;
+    options.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+    btn.classList.add("selected");
+    btn.dataset.selected=index;
+   });
+   options.appendChild(btn);
+  });
+  area.appendChild(options);
+ }
+
+ document.getElementById("nextBtn").textContent=
+  questionIndex===questions.length-1?"Finish Mission 🏁":"Check Answer ➜";
+}
+
+function submitAnswer(){
+ if(locked)return;
+ const q=questions[questionIndex];
+ const isWritten=q.type==="written"||q.type==="scenario";
+ let userAnswer="";
+ let correct=false;
+
+ if(isWritten){
+  userAnswer=document.getElementById("writtenAnswer").value.trim();
+  if(!userAnswer){
+   alert("Please write an answer before continuing.");
+   return;
+  }
+  // Written answers are reviewed against the reference answer.
+  // They are not automatically graded because different wording may be valid.
+  correct=null;
+ }else{
+  const selected=document.querySelector(".option.selected");
+  if(!selected){
+   alert("Please choose an answer first.");
+   return;
+  }
+  const index=Number(selected.dataset.selected);
+  userAnswer=q[1][index];
+  correct=index===q[2];
+
+  document.querySelectorAll(".option").forEach((btn,i)=>{
+   btn.disabled=true;
+   if(i===q[2])btn.classList.add("correct");
+   if(i===index&&i!==q[2])btn.classList.add("wrong");
+  });
+
+  if(correct)sessionXP+=10;
+ }
+
+ answers.push({question:q,userAnswer,correct});
+ locked=true;
+
+ const feedback=document.getElementById("feedback");
+ feedback.className="feedback show";
+
+ if(isWritten){
+  feedback.innerHTML="✍️ Answer saved! Compare your response with the reference answer in the review section.";
+ }else if(correct){
+  feedback.innerHTML="🎉 Correct! +10 XP<br>"+escapeHTML(q[3]);
+ }else{
+  feedback.innerHTML="💡 Not quite. Correct answer: "+escapeHTML(q[1][q[2]])+"<br>"+escapeHTML(q[3]);
+ }
+
+ document.getElementById("nextBtn").textContent=
+  questionIndex===questions.length-1?"See Results 🏆":"Next Question ➜";
+
+ document.getElementById("nextBtn").onclick=nextQuestion;
+}
+
+function nextQuestion(){
+ if(!locked)return;
+ if(questionIndex<questions.length-1){
+  questionIndex++;
+  document.getElementById("nextBtn").onclick=submitAnswer;
+  renderQuestion();
+ }else{
+  finishGame();
+ }
+}
+
+function finishGame(){
+ clearInterval(timerInterval);
+
+ const mcqAnswers=answers.filter(a=>a.correct!==null);
+ const correctCount=mcqAnswers.filter(a=>a.correct).length;
+ const wrongCount=mcqAnswers.filter(a=>!a.correct).length;
+ const totalMCQ=mcqAnswers.length;
+ const score=totalMCQ?Math.round(correctCount/totalMCQ*100):0;
+
+ totalXP+=sessionXP;
+ localStorage.setItem("networkQuestXP",totalXP);
+
+ if(score>bestScore){
+  bestScore=score;
+  localStorage.setItem("networkQuestBest",bestScore);
+ }
+
+ document.getElementById("totalXP").textContent=totalXP;
+ document.getElementById("bestScore").textContent=bestScore;
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("correctCount").textContent=correctCount;
+ document.getElementById("wrongCount").textContent=wrongCount;
+ document.getElementById("earnedXP").textContent=sessionXP;
+
+ let emoji="💪",title="Keep Practicing!",message="Every attempt helps you improve!";
+ if(score>=90){emoji="🏆";title="Network Master!";message="Amazing work! You really understand this topic.";}
+ else if(score>=70){emoji="🥳";title="Great Job!";message="You are doing very well. Keep learning!";}
+ else if(score>=50){emoji="⭐";title="Good Progress!";message="You are getting there. Review your mistakes and try again.";}
+
+ document.getElementById("resultEmoji").textContent=emoji;
+ document.getElementById("resultTitle").textContent=title;
+ document.getElementById("resultMessage").textContent=
+  message+" Time: "+formatTime(timerSeconds);
+
+ renderReview();
+ showScreen("results");
+}
+
+function renderReview(){
+ const list=document.getElementById("reviewList");
+ list.innerHTML="";
+
+ answers.forEach((item,index)=>{
+  const q=item.question;
+  const isWritten=q.type==="written"||q.type==="scenario";
+  const div=document.createElement("div");
+  div.className="review-item";
+
+  let status="";
+  let details="";
+
+  if(isWritten){
+   status='<strong class="good">✍️ Written answer — review manually</strong>';
+   details=`
+    <p><b>Your answer:</b> ${escapeHTML(item.userAnswer)}</p>
+    <p><b>Reference answer:</b> ${escapeHTML(q.a)}</p>
+    <p><b>Explanation:</b> ${escapeHTML(q.e)}</p>`;
+  }else{
+   status=item.correct
+    ?'<strong class="good">✅ Correct</strong>'
+    :'<strong class="bad">❌ Incorrect</strong>';
+
+   details=`
+    <p><b>Your answer:</b> ${escapeHTML(item.userAnswer)}</p>
+    <p><b>Correct answer:</b> ${escapeHTML(q[1][q[2]])}</p>
+    <p><b>Explanation:</b> ${escapeHTML(q[3])}</p>`;
+  }
+
+  const questionText=q.q||q[0];
+  div.innerHTML=`
+   <h4>${index+1}. ${escapeHTML(questionText)}</h4>
+   ${status}
+   ${details}`;
+  list.appendChild(div);
+ });
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[char]);
+}
+
+function goHome(){
+ clearInterval(timerInterval);
+ showScreen("home");
+ document.getElementById("nextBtn").onclick=submitAnswer;
+}
+
+function restartGame(){
+ if(currentTopic)startGame(currentTopic.id);
+}
+</script>
+</body>
+</html>
