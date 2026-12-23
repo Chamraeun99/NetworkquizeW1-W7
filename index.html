@@ -531,6 +531,9 @@ function renderQuestion(){
     options.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
     btn.classList.add("selected");
     btn.dataset.selected=index;
+
+    // Automatically check the answer with one click.
+    submitAnswer();
    });
    options.appendChild(btn);
   });
